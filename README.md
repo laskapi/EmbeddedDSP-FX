@@ -78,6 +78,25 @@ The **effect engine runs on the MCU** (`App::Dsp::FxChain` — real-time sample 
 
 ---
 
+## Hardware
+
+- **STM32F411E-Discovery** — MCU + on-board **CS43L22** (I2S DAC → headphone jack)
+- **WM8782** breakout — external **I2S ADC** (line in); wired to Discovery I2S3 full-duplex
+
+MCU is I2S **master** (Philips, 16-bit, 48 kHz). Set the WM8782 jumpers to **Slave 16-bit** + **48 kHz**.
+
+| WM8782 | Discovery | Role |
+|--------|-----------|------|
+| DOUT / DATA | **PC11** (`I2S3_ext_SD`) | ADC → MCU (RX) |
+| BCLK | PC10 | Bit clock |
+| LRCK | PA4 | Word select |
+| MCLK | PC7 | Master clock |
+| VCC / GND | 3V3 / GND | Power |
+
+No ADC on the bench? Build firmware with `USE_VIRTUAL_AUDIO` (on-device oscillator → full FX chain → CS43L22).
+
+---
+
 ## Repository layout
 
 ```text
