@@ -42,7 +42,7 @@ Chain snapshot → flash via **PresetStore** (9 banks); Host **PresetBar** load/
 
 ## Architecture
 
-The **effect engine runs on the MCU** (`App::Dsp::FxChain` — real-time sample processing). The Qt Host is control + visualization: it sends parameters over USB and shows the upstream spectrum; it does not process the guitar signal.
+The **effect engine runs on the MCU** (`App::Dsp::FxChain` — real-time sample processing). The Qt Host is control + visualization: it sends parameters over USB and shows the upstream spectrum; it does not process the audio signal.
 
 | Layer | Role |
 |--------|------|
