@@ -36,6 +36,15 @@ public:
         return item;
     }
 
+    /// @brief Deletes rack items, then leftover layout entries (stretch spacers).
+    void clearRack() {
+        qDeleteAll(m_items);
+        m_items.clear();
+        while (m_layout->count() > 0) {
+            delete m_layout->takeAt(0);
+        }
+    }
+
 protected:
     /// @brief Reorders @c m_items and refreshes indices (layout refresh is subclass duty).
     void moveItem(int from, int to) {
@@ -50,11 +59,6 @@ protected:
 
     T* getItem(int index) const {
         return (index >= 0 && index < m_items.size()) ? m_items[index] : nullptr;
-    }
-
-    void clearRack() {
-        qDeleteAll(m_items);
-        m_items.clear();
     }
 
     bool isRackEmpty() const { return m_items.isEmpty(); }

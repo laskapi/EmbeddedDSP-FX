@@ -16,7 +16,7 @@ inline constexpr float SAMPLE_RATE_HZ = 48000.0f;
 inline constexpr uint8_t kUserPresetCount = 9;
 
 /// @brief Max parameters per effect (Host slot height + firmware ChainSettings).
-inline constexpr uint8_t kMaxEffectParams = 5;
+inline constexpr uint8_t kMaxEffectParams = 6;
 
 /// @brief Wire effect type ids (ControlPacket::effectTypeId / manifest E:<id>).
 namespace EffectId {
@@ -26,6 +26,7 @@ inline constexpr uint8_t Overdrive = 0x02;
 inline constexpr uint8_t Tremolo = 0x03;
 inline constexpr uint8_t Bitcrusher = 0x04;
 inline constexpr uint8_t Eq = 0x05;
+inline constexpr uint8_t Compressor = 0x06;
 } // namespace EffectId
 
 } // namespace Protocol

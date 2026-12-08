@@ -11,7 +11,7 @@ class EqCurveButton;
 class EqCurveColorPool;
 class ParameterRack;
 
-/// @brief EQ-only chrome for EffectItem: Show toggle + sticky curve color.
+/// @brief EQ-only Show toggle + sticky curve color (sits beside the effect type combo).
 class EqChrome : public QWidget {
     Q_OBJECT
 public:

@@ -1,8 +1,8 @@
 #ifndef EMBEDDEDDSP_FIRMWARE_EQ_EFFECT_H
 #define EMBEDDEDDSP_FIRMWARE_EQ_EFFECT_H
 
-#include "DSP/AudioEffectConcept.h"
-#include "DSP/Biquad.h"
+#include "Dsp/AudioEffectConcept.h"
+#include "Dsp/Biquad.h"
 #include "Dsp/EqToneStack.h"
 #include "Protocol/ProtocolCommon.h"
 #include <algorithm>

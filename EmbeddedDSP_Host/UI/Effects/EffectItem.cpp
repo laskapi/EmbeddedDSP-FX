@@ -6,6 +6,7 @@
 #include "Protocol/ProtocolCommon.h"
 
 #include <QComboBox>
+#include <QHBoxLayout>
 #include <QPushButton>
 #include <QSizePolicy>
 #include <QStandardItem>
@@ -32,18 +33,27 @@ void EffectItem::setupUi() {
 
     m_dragHandle = new EffectDragHandle(this, this);
 
-    m_typeCombo = new QComboBox(this);
+    auto* typeRow = new QWidget(this);
+    auto* typeRowLayout = new QHBoxLayout(typeRow);
+    typeRowLayout->setContentsMargins(0, 0, 0, 0);
+    typeRowLayout->setSpacing(6);
+
+    m_typeCombo = new QComboBox(typeRow);
+    m_typeCombo->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(m_typeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &EffectItem::onTypeChanged);
+
+    m_eqChrome = new EqChrome(typeRow);
+    connect(m_eqChrome, &EqChrome::visibilityChanged, this, [this]() {
+        requestEqCurvePublish(true);
+    });
+
+    typeRowLayout->addWidget(m_typeCombo, 1);
+    typeRowLayout->addWidget(m_eqChrome, 0, Qt::AlignVCenter);
 
     m_parameterRack = new ParameterRack(this);
     connect(m_parameterRack, &ParameterRack::parameterChanged, this, [this](int paramIdx, float val) {
         emit parameterChanged(m_index, paramIdx, val);
         requestEqCurvePublish();
-    });
-
-    m_eqChrome = new EqChrome(this);
-    connect(m_eqChrome, &EqChrome::visibilityChanged, this, [this]() {
-        requestEqCurvePublish(true);
     });
 
     m_bypassBtn = new QPushButton(tr("Bypass"), this);
@@ -58,8 +68,7 @@ void EffectItem::setupUi() {
     setBypassVisible(false);
 
     m_mainLayout->addWidget(m_dragHandle);
-    m_mainLayout->addWidget(m_typeCombo);
-    m_mainLayout->addWidget(m_eqChrome);
+    m_mainLayout->addWidget(typeRow);
     m_mainLayout->addWidget(m_parameterRack);
     m_mainLayout->addWidget(m_bypassBtn);
 
@@ -128,7 +137,7 @@ void EffectItem::setupEffect(int effectTypeId) {
     m_effectTypeId = effectTypeId;
 
     if (!m_availableEffects.contains(effectTypeId)) {
-        m_parameterRack->clearParams();
+        m_parameterRack->clearRack();
         setBypassVisible(false);
         m_eqChrome->setActive(false);
         return;

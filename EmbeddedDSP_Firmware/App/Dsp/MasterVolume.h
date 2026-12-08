@@ -1,7 +1,7 @@
 #ifndef EMBEDDEDDSP_FIRMWARE_MASTER_VOLUME_H
 #define EMBEDDEDDSP_FIRMWARE_MASTER_VOLUME_H
 
-#include "DSP/OnePoleLpf.h"
+#include "Dsp/OnePoleLpf.h"
 #include "Protocol/ProtocolCommon.h"
 #include <algorithm>
 

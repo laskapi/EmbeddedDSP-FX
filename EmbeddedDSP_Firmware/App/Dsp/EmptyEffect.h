@@ -1,7 +1,7 @@
 #ifndef EMBEDDEDDSP_FIRMWARE_EMPTY_EFFECT_H
 #define EMBEDDEDDSP_FIRMWARE_EMPTY_EFFECT_H
 
-#include "DSP/AudioEffectConcept.h"
+#include "Dsp/AudioEffectConcept.h"
 #include "Protocol/ProtocolCommon.h"
 
 namespace App::Dsp {

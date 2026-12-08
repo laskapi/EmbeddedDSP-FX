@@ -76,6 +76,7 @@ qt_add_resources(EmbeddedDSP_Host "styles"
     PREFIX "/"
     FILES
         UI/style.qss
+        UI/icons/combo-chevron-down.svg
 )
 
 target_include_directories(EmbeddedDSP_Host PRIVATE

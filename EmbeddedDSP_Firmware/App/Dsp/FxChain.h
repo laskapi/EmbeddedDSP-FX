@@ -1,15 +1,16 @@
 #ifndef EMBEDDEDDSP_FIRMWARE_FX_CHAIN_H
 #define EMBEDDEDDSP_FIRMWARE_FX_CHAIN_H
 
-#include "DSP/MasterVolume.h"
-#include "DSP/AudioEffectConcept.h"
-#include "DSP/ChainSettings.h"
-#include "DSP/EmptyEffect.h"
-#include "DSP/DelayEffect.h"
-#include "DSP/OverdriveEffect.h"
-#include "DSP/TremoloEffect.h"
-#include "DSP/BitcrusherEffect.h"
-#include "DSP/EqEffect.h"
+#include "Dsp/MasterVolume.h"
+#include "Dsp/AudioEffectConcept.h"
+#include "Dsp/ChainSettings.h"
+#include "Dsp/EmptyEffect.h"
+#include "Dsp/DelayEffect.h"
+#include "Dsp/OverdriveEffect.h"
+#include "Dsp/TremoloEffect.h"
+#include "Dsp/BitcrusherEffect.h"
+#include "Dsp/EqEffect.h"
+#include "Dsp/CompressorEffect.h"
 #include <variant>
 #include <array>
 #include <algorithm>
@@ -23,7 +24,8 @@ using EffectVariant = std::variant<EmptyEffect,
                                    OverdriveEffect,
                                    TremoloEffect,
                                    BitcrusherEffect,
-                                   EqEffect>;
+                                   EqEffect,
+                                   CompressorEffect>;
 
 /// @brief FX slots plus fixed master volume as the last processing step.
 class FxChain {

@@ -22,16 +22,8 @@ void ParameterRack::reserveCapacity(int maxParamCount) {
     setFixedHeight(rows * paramRowHeight() + gaps);
 }
 
-void ParameterRack::clearParams() {
-    clearRack();
-    // createItem/addStretch leave non-item spacers; drop them too.
-    while (layout()->count() > 0) {
-        delete layout()->takeAt(0);
-    }
-}
-
 void ParameterRack::rebuild(const Host::Models::EffectSpec &spec) {
-    clearParams();
+    clearRack();
 
     for (const auto &p : spec.params) {
         auto *item = createItem(p, this);

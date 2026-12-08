@@ -10,7 +10,7 @@
 namespace Host::UI::Effects {
 
 namespace {
-constexpr int kWidth = 58;
+constexpr int kWidth = 40;
 constexpr int kHeight = 24;
 constexpr qreal kPenWidth = 1.8;
 constexpr int kSamples = 64;

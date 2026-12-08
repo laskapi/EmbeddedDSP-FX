@@ -1,8 +1,8 @@
 #ifndef EMBEDDEDDSP_FIRMWARE_TREMOLO_EFFECT_H
 #define EMBEDDEDDSP_FIRMWARE_TREMOLO_EFFECT_H
 
-#include "DSP/AudioEffectConcept.h"
-#include "DSP/OnePoleLpf.h"
+#include "Dsp/AudioEffectConcept.h"
+#include "Dsp/OnePoleLpf.h"
 #include "Dsp/DspMath.h"
 #include "Protocol/ProtocolCommon.h"
 #include <algorithm>

@@ -2,7 +2,7 @@
 #define EMBEDDEDDSP_FIRMWARE_USB_TX_H
 
 #include "Comm/ManifestBuilder.h"
-#include "DSP/FxChain.h"
+#include "Dsp/FxChain.h"
 #include "SharedBuffer.h"
 #include "Protocol/AudioFrame.h"
 #include "Protocol/ControlPacket.h"

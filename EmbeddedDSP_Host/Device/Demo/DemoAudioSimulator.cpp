@@ -40,11 +40,12 @@ void DemoAudioSimulator::stop() {
 void DemoAudioSimulator::onTick() {
     Protocol::AudioFrame frame{};
     frame.sequence = m_sequence++;
-    frame.applyCRC();
 
     constexpr float twoPi = 2.0f * std::numbers::pi_v<float>;
+    // Sweep period in frames (~300 * 16 ms ≈ 4.8 s for one full 1..22 kHz cycle).
+    constexpr int kSweepFrames = 300;
 
-    float sweepPhase = ((m_sequence % 300) / 300.0f) * twoPi;
+    float sweepPhase = ((m_sequence % kSweepFrames) / static_cast<float>(kSweepFrames)) * twoPi;
     float currentFreq = 11500.0f + 10500.0f * std::sin(sweepPhase);
 
     const float phaseStep1 = twoPi * currentFreq / Protocol::SAMPLE_RATE_HZ;
@@ -74,6 +75,7 @@ void DemoAudioSimulator::onTick() {
         }
     }
 
+    frame.applyCRC();
     emit audioFrameReady(frame);
 }
 

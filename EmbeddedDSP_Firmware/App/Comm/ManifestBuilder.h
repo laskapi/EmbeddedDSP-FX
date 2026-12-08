@@ -1,7 +1,7 @@
 #ifndef EMBEDDEDDSP_FIRMWARE_MANIFEST_BUILDER_H
 #define EMBEDDEDDSP_FIRMWARE_MANIFEST_BUILDER_H
 
-#include "DSP/FxChain.h"
+#include "Dsp/FxChain.h"
 #include "SharedBuffer.h"
 
 #include <cstdint>

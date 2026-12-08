@@ -12,7 +12,7 @@ namespace {
 constexpr float kSmoothingAlpha = 0.2f;
 constexpr float kCurveWidth = 1.8f;
 constexpr float kEqCurveWidth = 2.2f;
-constexpr qreal kFftDimOpacity = 0.22;
+constexpr qreal kFftDimOpacity = 0.45;
 }
 
 namespace Host::UI::Spectrum {

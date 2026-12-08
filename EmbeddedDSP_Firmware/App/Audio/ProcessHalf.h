@@ -3,7 +3,7 @@
 
 #include "Audio/I2sDma.h"
 #include "Audio/Source.h"
-#include "DSP/FxChain.h"
+#include "Dsp/FxChain.h"
 #include "Protocol/ProtocolCommon.h"
 
 #include <algorithm>

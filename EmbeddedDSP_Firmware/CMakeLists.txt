@@ -60,24 +60,25 @@ add_executable(${CMAKE_PROJECT_NAME}
         App/app_main.h
         App/SharedBuffer.h
         App/SpscQueue.h
-        App/DSP/DelayEffect.h
-        App/DSP/FxLimits.h
-        App/DSP/ChainSettings.h
-        App/DSP/FxChain.h
+        App/Dsp/DelayEffect.h
+        App/Dsp/FxLimits.h
+        App/Dsp/ChainSettings.h
+        App/Dsp/FxChain.h
         App/Comm/ManifestBuilder.h
-        App/DSP/AudioEffectConcept.h
-        App/DSP/OnePoleLpf.h
-        App/DSP/OverdriveEffect.h
-        App/DSP/TremoloEffect.h
-        App/DSP/BitcrusherEffect.h
-        App/DSP/Biquad.h
-        App/DSP/EqEffect.h
-        App/DSP/EmptyEffect.h
+        App/Dsp/AudioEffectConcept.h
+        App/Dsp/OnePoleLpf.h
+        App/Dsp/OverdriveEffect.h
+        App/Dsp/TremoloEffect.h
+        App/Dsp/BitcrusherEffect.h
+        App/Dsp/CompressorEffect.h
+        App/Dsp/Biquad.h
+        App/Dsp/EqEffect.h
+        App/Dsp/EmptyEffect.h
         App/Audio/VirtualSource.h
         App/Audio/Source.h
         App/Audio/I2sDma.h
         App/Audio/ProcessHalf.h
-        App/DSP/MasterVolume.h
+        App/Dsp/MasterVolume.h
         App/Comm/UsbRx.h
         App/Comm/CommandDispatcher.h
         App/Comm/UsbTx.h

@@ -1,5 +1,5 @@
 #include "app_main.h"
-#include "DSP/FxChain.h"
+#include "Dsp/FxChain.h"
 #include "Audio/I2sDma.h"
 #include "Audio/ProcessHalf.h"
 #include "Comm/UsbRx.h"

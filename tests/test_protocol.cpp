@@ -4,12 +4,12 @@
 #include "Comm/UsbTx.h"
 #include "Comm/CommandDispatcher.h"
 #include "Storage/PresetStore.h"
-#include "DSP/MasterVolume.h"
+#include "Dsp/MasterVolume.h"
 #include "Protocol/ProtocolCommon.h"
-#include "DSP/FxChain.h"
-#include "DSP/OverdriveEffect.h"
-#include "DSP/DelayEffect.h"
-#include "DSP/EmptyEffect.h"
+#include "Dsp/FxChain.h"
+#include "Dsp/OverdriveEffect.h"
+#include "Dsp/DelayEffect.h"
+#include "Dsp/EmptyEffect.h"
 
 #include <cstring>
 #include <string>

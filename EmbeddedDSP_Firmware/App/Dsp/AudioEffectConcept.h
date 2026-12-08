@@ -1,7 +1,7 @@
 #ifndef EMBEDDEDDSP_DYNAMIC_AUDIO_EFFECT_CONCEPT_H
 #define EMBEDDEDDSP_DYNAMIC_AUDIO_EFFECT_CONCEPT_H
 
-#include "DSP/FxLimits.h"
+#include "Dsp/FxLimits.h"
 
 namespace App::Dsp {
 

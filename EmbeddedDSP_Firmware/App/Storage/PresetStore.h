@@ -1,7 +1,7 @@
 #ifndef EMBEDDEDDSP_FIRMWARE_PRESET_STORE_H
 #define EMBEDDEDDSP_FIRMWARE_PRESET_STORE_H
 
-#include "DSP/ChainSettings.h"
+#include "Dsp/ChainSettings.h"
 #include "Protocol/ProtocolCommon.h"
 #include <cstdint>
 #include <cstddef>

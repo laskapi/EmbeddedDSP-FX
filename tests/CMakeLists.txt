@@ -20,11 +20,11 @@ add_executable(dsp_unit_tests
         ../EmbeddedDSP_Firmware/App/Comm/UsbTx.h
         ../EmbeddedDSP_Firmware/App/Storage/PresetStore.h
         ../EmbeddedDSP_Firmware/App/Storage/PresetStore.cpp
-        ../EmbeddedDSP_Firmware/App/DSP/MasterVolume.h
-        ../EmbeddedDSP_Firmware/App/DSP/FxChain.h
+        ../EmbeddedDSP_Firmware/App/Dsp/MasterVolume.h
+        ../EmbeddedDSP_Firmware/App/Dsp/FxChain.h
         ../EmbeddedDSP_Firmware/App/Comm/ManifestBuilder.h
-        ../EmbeddedDSP_Firmware/App/DSP/OverdriveEffect.h
-        ../EmbeddedDSP_Firmware/App/DSP/DelayEffect.h
+        ../EmbeddedDSP_Firmware/App/Dsp/OverdriveEffect.h
+        ../EmbeddedDSP_Firmware/App/Dsp/DelayEffect.h
      )
 
 set_target_properties(dsp_unit_tests PROPERTIES

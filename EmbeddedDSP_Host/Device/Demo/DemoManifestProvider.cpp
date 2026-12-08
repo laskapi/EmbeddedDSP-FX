@@ -72,6 +72,19 @@ DeviceManifest getDemoManifest() {
     };
     manifest.availableEffects[eq.id] = eq;
 
+    EffectSpec compressor;
+    compressor.id = Protocol::EffectId::Compressor;
+    compressor.name = QStringLiteral("Compressor");
+    compressor.params = {
+        {QStringLiteral("Threshold"), -60.0f, 0.0f, -20.0f, QStringLiteral("dB")},
+        {QStringLiteral("Ratio"), 1.0f, 20.0f, 4.0f},
+        {QStringLiteral("Attack"), 0.1f, 100.0f, 10.0f, QStringLiteral("ms")},
+        {QStringLiteral("Release"), 10.0f, 500.0f, 100.0f, QStringLiteral("ms")},
+        {QStringLiteral("Makeup"), 0.0f, 24.0f, 0.0f, QStringLiteral("dB")},
+        {QStringLiteral("Knee"), 0.0f, 24.0f, 6.0f, QStringLiteral("dB")},
+    };
+    manifest.availableEffects[compressor.id] = compressor;
+
     return manifest;
 }
 

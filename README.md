@@ -1,117 +1,101 @@
 # Real-Time Embedded Audio Multi-FX Processor & Spectrum Visualizer
 
-> Bare-metal C++20 audio DSP on **STM32F411**, paired with a **Qt 6** desktop host over USB CDC for control, streaming, and real-time spectral analysis.
+> Bare-metal **C++20** audio DSP on **STM32F411E-Discovery**, paired with a **Qt 6** desktop host over USB CDC — control, streaming, and real-time spectral analysis.
 
 ![EmbeddedDSP Host — demo mode with spectrum and effect rack](docs/images/host-main.png)
 
----
-
-## Project Overview
-
-End-to-end guitar multi-FX system: low-latency processing on a memory-constrained MCU, a **static (non-virtual) effect pipeline** on the audio path, and a **shared binary USB protocol** compiled into both firmware and host.
-
-| Layer | Role |
-|--------|------|
-| **Firmware** | I2S capture/playback, DMA double-buffering, `DspChain` (fixed FX slots via manifest `C:SLOTS` + master volume), USB framing |
-| **Shared** | `ControlPacket`, `AudioFrame`, CRC, constants — single contract for PC and MCU |
-| **Host** | Connection UI, effect rack, spectrum view; **Serial** or **Demo** backend without hardware |
+**Host UI without a board:** build the Host → **Built-in Simulator** (rack/presets/spectrum; tones are Host-local for the FFT plot only).  
+**Audible bench on the MCU:** enable firmware `USE_VIRTUAL_AUDIO` — on-device oscillator → full `FxChain` → I2S out (no analog in).
 
 ---
 
-## Key Features
+## Highlights
 
-### Firmware (STM32F411RE)
+- **Low-latency MCU audio** — I2S + DMA double-buffering on STM32F411E-Discovery (WM8782 ADC in, CS43L22 DAC out)
+- **Static FX pipeline** — `std::variant` / `std::visit`, no vtables on the sample path
+- **Shared wire contract** — one `Protocol/` + shared DSP math compiled into firmware and Host
+- **Qt Host** — effect rack, 9 user presets, live spectrum, EQ magnitude overlay
+- **Built-in Host simulator** — UI without a board; synthetic tones for the spectrum only (not the MCU FX path)
+- **Firmware bench input** — CMake `USE_VIRTUAL_AUDIO`: `VirtualSource` → full chain → I2S DAC
+- **PC unit tests** — DSP, protocol, mocked Host controller, FFT checks (no flash required)
 
-- **I2S audio** with half/complete DMA callbacks and double buffering.
-- **Optional bench input:** CMake `USE_VIRTUAL_AUDIO` (default **OFF**) swaps ADC samples for an on-device `App::Audio::VirtualSource` oscillator — lab use only, not a product demo mode.
-- **C++20 pipeline:** `std::variant` + `std::visit` and `AudioEffectConcept` — no vtables on the hot path.
-- **Effects:** e.g. delay (SRAM-friendly mono `int16_t` + interpolation), overdrive; empty slot placeholder.
-- **USB Virtual COM:** 9-byte control packets; opcodes use high-nibble direction (`0x0*` device→host `Report*`/`ManifestFollows`, `0x1*` host→device `Set*`/`GetState`) and fixed-size audio frames with **CRC-16** (device → host).
-- **State model:** slot effect type, bypass, parameters; optional flash persistence structure (`DspChain::Settings`).
-
-### Host (Qt 6, C++20)
-
-- **`AppController`** — UI-facing `int` API (`setParameter`, `setEffectType`, `setBypass`); protocol packets stay in Core/Device.
-- **Runtime device selection:** `IConnectionScanner` lists COM ports + always-on **Built-in Simulator**; `IDeviceFactory` creates `SerialDevice` or `DemoDevice` on connect (no compile-time `#ifdef`).
-- **`DeviceSession`** owns the active `IDevice` on a worker `QThread` and replaces it safely when the user switches target.
-- **`AudioFrameWorker`** on that worker thread — FFT (`FftProcessor`) off the GUI thread; spectrum fed to custom plot widgets.
-- **Modular UI:** `UI/Spectrum/*`, `UI/Effects/*` (rack/items), global **`style.qss`**, stable `#objectName` IDs in `UI/UiObjectNames.h`.
-
-### Tests (PC)
-
-- **DSP & Firmware Logic:** `dsp_unit_tests` verify audio algorithms (Overdrive, Delay clipping) and Comm control RX/dispatch logic in isolation from the hardware.
-- **Host Application:** `host_unit_tests` focus on system reliability:
-  - **Manifest Parsing:** Robust interpretation of hardware-provided capability strings.
-  - **Async Controller Logic:** Uses **Google Mock** and `std::promise` to verify multi-threaded communication between the GUI and hardware backends.
-  - **Spectral Analysis:** Validation of the `FftProcessor` using reference sine waves to ensure accurate frequency detection.
+**Stack:** C++20 · STM32F411E-Discovery · WM8782 (I2S in) · CS43L22 (I2S out) · Qt 6 (Widgets, SerialPort) · CMake · GoogleTest / gMock
 
 ---
 
-## Testing Strategy
+## Effect rack
 
-Since embedded development makes debugging on hardware slow, this project emphasizes **PC-side verification**:
+Six slots (manifest `C:SLOTS`), one Delay max (shared SRAM delay line):
 
-1. **Algorithm Validation:** DSP effects are header-only and C++20 compliant, allowing them to be compiled into native unit tests. We test clipping math and buffer handling without flashing the MCU.
-2. **Hardware Mocking:** `AppController` depends on `IDeviceFactory` / `IConnectionScanner` / `IDevice`. Tests inject mocks so connect/send/error paths run without serial hardware.
-3. **Protocol Integrity:** Shared headers ensure that the bit-layout of packets is identical on both sides, with CRC-16 checks verified in unit tests.
+| Effect | Notes |
+|--------|--------|
+| **Compressor** | Peak GR, soft knee, makeup — Threshold / Ratio / Attack / Release / Makeup / Knee |
+| **Overdrive** | Soft-clip + tone LPF + level |
+| **EQ** | Bass / Mid / Treble + Mid Freq and Q; overlay EQ curve on the spectrum |
+| **Tremolo** | Stereo-linked LFO depth / rate |
+| **Delay** | Mono `int16` line in shared buffer, interpolated read |
+| **Bitcrusher** | Bit depth + downsample + mix |
+
+Chain snapshot → flash via **PresetStore** (9 banks); Host **PresetBar** load/save.
+
+---
 
 ## Architecture
 
+The **effect engine runs on the MCU** (`App::Dsp::FxChain` — real-time sample processing). The Qt Host is control + visualization: it sends parameters over USB and shows the upstream spectrum; it does not process the guitar signal.
+
+| Layer | Role |
+|--------|------|
+| **Firmware** | **DSP engine** (all FX in the rack), I2S I/O, USB CDC, manifest, flash presets |
+| **Shared** | `Protocol/*` packets & IDs; `Dsp/*` filter design / dB helpers (MCU realtime + Host EQ curve) |
+| **Host** | Rack / presets / spectrum UI; `SerialDevice` or `DemoDevice` on a worker thread |
+
 ```text
-┌─────────────────────────────────────────────────────────────────┐
-│  Qt Host (GUI thread)                                           │
-│  MainWindow → EffectRack / SpectrumPanel → AppController        │
-└────────────────────────────┬────────────────────────────────────┘
-                             │ signals / int slot API
-┌────────────────────────────▼────────────────────────────────────┐
-│  AppController + IDevice (via factory/session on worker QThread) │
-│  SerialDevice │ DemoDevice  →  ControlPacket TX / RX             │
-│  audioFrameReady ──► AudioFrameWorker ──► spectrumReady          │
-└────────────────────────────┬────────────────────────────────────┘
-                             │ USB CDC (115200, VID/PID 0483:5740)
-┌────────────────────────────▼────────────────────────────────────┐
-│  STM32F411  app_main → App::Comm / App::Dsp → FX               │
-│  I2S ↔ effects (variant) ↔ AudioFrame upstream                  │
-└─────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────┐
+│  Qt Host (GUI) — control + spectrum (not the FX DSP path)          │
+│  MainWindow → EffectRack / PresetBar / SpectrumPanel               │
+│               → AppController (int slot API)                       │
+└───────────────────────────────┬────────────────────────────────────┘
+                                │ worker QThread
+┌───────────────────────────────▼────────────────────────────────────┐
+│  DeviceSession → SerialDevice  |  DemoDevice (no MCU; local FFT)   │
+│  ControlPacket TX/RX · AudioFrame → AudioFrameWorker → FFT         │
+└───────────────────────────────┬────────────────────────────────────┘
+                                │ USB CDC (0483:5740)
+                                │ params + ACKs/reports · audio up
+┌───────────────────────────────▼────────────────────────────────────┐
+│  STM32F411E-Discovery — realtime FX engine (`FxChain`)             │
+│  WM8782 (I2S in) → FX slots → CS43L22 (I2S out) · AudioFrame up    │
+└────────────────────────────────────────────────────────────────────┘
          ▲
-         │  EmbeddedDSP_Shared/Protocol/*.h
-         └──────────────────────────────────
+         │  EmbeddedDSP_Shared (Protocol + Dsp) — Host and Firmware
+         └──────────────────────────────────────────────────────────
 ```
 
-**Control (9 bytes):** SOF `0xA5`, command (`SetParam`, `SetEffectType`, `BypassToggle`, …), slot id, payload union, CRC.
+**Control (9 bytes):** SOF `0xA5`, command, slot, payload, CRC. High nibble = direction (`0x0*` device→host, `0x1*` host→device).
 
-**Audio upstream:** SOF `0xA6`, **128 samples** per frame (`Protocol::AUDIO_SAMPLES`, one I2S DMA half), checksum per shared headers.
+**Audio upstream:** SOF `0xA6`, **128 samples** / frame (`Protocol::AUDIO_SAMPLES`), CRC-16.
 
 ---
 
-## Repository Layout
+## Repository layout
 
 ```text
 EmbeddedDSP-FX/
-├── CMakeLists.txt              # Firmware (default) OR BUILD_TESTS for PC unit tests
-├── README.md
-├── EmbeddedDSP_Firmware/       # STM32 — CubeMX Core + application
-│   ├── App/                    # app_main, DSP/, Audio/, Comm/
-│   ├── Core/                   # HAL, I2S, startup
-│   ├── USB_DEVICE/             # CDC class
-│   ├── cmake/                  # gcc-arm-none-eabi.cmake, stm32cubemx
-│   └── CMakeLists.txt
-├── EmbeddedDSP_Host/           # Standalone Qt project (build separately)
-│   ├── main.cpp                # Composition root: scanner + factory + worker → AppController
-│   ├── Core/                   # AppController, logging
-│   ├── Device/                 # IDevice, SerialDevice, DemoDevice, factory, scanner, session
-│   ├── Processing/             # AudioFrameWorker, FftProcessor
-│   ├── Models/                 # ConnectionInfo, DeviceModel (manifest/effects)
-│   ├── UI/                     # mainwindow, ConnectionToolbar, style.qss
-│   │   ├── Spectrum/           # Plot, axes, welcome overlay
-│   │   └── Effects/            # EffectRack, ParameterRack, items
-│   └── CMakeLists.txt
-├── EmbeddedDSP_Shared/         # Protocol + shared manifests (included by both targets)
-│   └── Protocol/
-└── tests/                      # dsp_unit_tests (when BUILD_TESTS=ON)
+├── CMakeLists.txt              # ARM → Firmware; native PC → Host
+├── EmbeddedDSP_Firmware/       # STM32 CubeMX + App/ (DSP, Audio, Comm, Storage)
+├── EmbeddedDSP_Host/           # Qt 6 app (also buildable standalone)
+│   ├── Core/                   # AppController, threading helpers
+│   ├── Device/                 # Serial + Demo backends
+│   ├── Processing/             # AudioFrameWorker, FFT
+│   ├── Models/                 # Manifest / connection DTOs
+│   └── UI/                     # Main window, rack, spectrum
+├── EmbeddedDSP_Shared/
+│   ├── Protocol/               # Wire types, EffectId, sample rate
+│   └── Dsp/                    # BiquadCoeffs, EqToneStack, DspMath
+├── tests/                      # dsp_unit_tests + host_unit_tests
+└── docs/images/                # README screenshot
 ```
-
-The host is **not** added from the root `CMakeLists.txt`; configure and build **`EmbeddedDSP_Host`** as its own CMake project (Qt Creator, CLion, or CLI).
 
 ---
 
@@ -119,28 +103,22 @@ The host is **not** added from the root `CMakeLists.txt`; configure and build **
 
 ### Prerequisites
 
-| Component | Requirements |
-|-----------|----------------|
+| Target | Needs |
+|--------|--------|
 | **Firmware** | `arm-none-eabi-gcc` (C++20), CMake ≥ 3.22 |
-| **Host** | Qt **6** (Core, Widgets, SerialPort), CMake ≥ 3.19, C++20 compiler |
-| **Unit tests** | Native C++20 toolchain, CMake ≥ 3.22 |
+| **Host** | Qt **6** (Core, Widgets, SerialPort), CMake ≥ 3.19 |
+| **Tests** | Native C++20 + Qt 6 Core (for Host tests) |
 
 ### Firmware (ARM)
-
-From the repository root, using the bundled toolchain file:
 
 ```bash
 cmake -B build-firmware -DCMAKE_TOOLCHAIN_FILE=EmbeddedDSP_Firmware/cmake/gcc-arm-none-eabi.cmake
 cmake --build build-firmware
 ```
 
-Output: `build-firmware/EmbeddedDSP_Firmware/EmbeddedDSP_Firmware.elf` (exact path may vary by generator).
-
-Flash with **OpenOCD**, **STM32CubeProgrammer**, or your IDE probe configuration.
+Optional lab input: CMake `USE_VIRTUAL_AUDIO` (default **OFF**) — `App::Audio::VirtualSource` instead of I2S ADC; signal still runs the full FX chain and I2S output.
 
 ### Host (Qt 6)
-
-Serial and built-in simulator are always linked. Pick **Built-in Simulator** (`DEMO_MODE`) or a COM port in the connection toolbar at runtime.
 
 ```bash
 cd EmbeddedDSP_Host
@@ -148,24 +126,27 @@ cmake -B build -DCMAKE_PREFIX_PATH="<path-to-Qt6>"
 cmake --build build
 ```
 
-On Windows, opening `EmbeddedDSP_Host/CMakeLists.txt` in **Qt Creator** with a configured Qt 6 kit is the usual workflow.
+Or open `EmbeddedDSP_Host/CMakeLists.txt` in Qt Creator / CLion. At runtime pick **Built-in Simulator** (UI + local spectrum tones) or a COM port (real device audio upstream).
 
 ### Unit tests (PC)
 
-From the repository root (native toolchain, no ARM toolchain file). Host manifest tests need **Qt 6 Core** (same `CMAKE_PREFIX_PATH` as the Host app):
+From repo root (native toolchain, no ARM file):
 
 ```bash
-cmake -B build-tests -DBUILD_TESTS=ON -DCMAKE_PREFIX_PATH="<path-to-Qt6>"
+cmake -B build-tests -DCMAKE_PREFIX_PATH="<path-to-Qt6>"
 cmake --build build-tests
 ctest --test-dir build-tests --output-on-failure
 ```
 
-Targets: **`dsp_unit_tests`** (protocol + firmware DSP logic) and **`host_unit_tests`** (manifest parsing, mocked controller logic, and FFT verification).
+- **`dsp_unit_tests`** — effects, `FxChain`, protocol / Comm helpers (`FIRMWARE_UNIT_TESTS`)
+- **`host_unit_tests`** — manifest parser, mocked `AppController`, `FftProcessor`
 
 ---
 
-## Host Code Conventions (for contributors)
+## Testing approach
 
-- **Includes:** paths from CMake roots (e.g. `"Core/AppController.h"`, `"Device/Demo/DemoDevice.h"`). Shared wire types use `"Protocol/..."`. Firmware host link lives in `App/Comm/` (not Shared `Protocol/`).
-- **Namespaces:** `Host::Core`, `Host::Device`, `Host::Processing`, `Host::UI`, `Host::UI::Spectrum`, `Host::UI::Effects`.
-- **Threading:** active `IDevice` and `AudioFrameWorker` live on a worker thread; GUI talks to `AppController` on the main thread.
+Embedded bring-up is slow, so correctness is pushed to the PC first:
+
+1. Header-only / portable DSP → native gtest (clipping, compress, EQ coeffs, chain rules)
+2. `IDevice` / factory / scanner mocks → Host async paths without serial
+3. Shared headers → one packet layout; CRC covered in protocol tests

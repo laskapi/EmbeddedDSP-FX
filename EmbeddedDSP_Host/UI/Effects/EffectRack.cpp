@@ -113,9 +113,6 @@ void EffectRack::onManifestReady(const DeviceManifest& manifest) {
 
 void EffectRack::clear() {
     hideDropIndicator();
-    while (QLayoutItem* child = layout()->takeAt(0)) {
-        delete child;
-    }
     clearRack();
     m_eqCurveColors.reset();
     m_slotsToInit = -1;

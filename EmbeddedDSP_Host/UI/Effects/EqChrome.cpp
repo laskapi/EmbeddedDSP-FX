@@ -17,17 +17,12 @@ EqChrome::EqChrome(QWidget* parent)
 
     m_button = new EqCurveButton(this);
     m_button->setObjectName(Host::UI::UiObjectNames::kEffectEqCurveButton);
-    {
-        QSizePolicy sp = sizePolicy();
-        sp.setRetainSizeWhenHidden(true);
-        sp.setHorizontalPolicy(QSizePolicy::Preferred);
-        setSizePolicy(sp);
-    }
-    setMinimumHeight(26);
+
+    // Shrink-wrap the button; do not reserve width when inactive (combo takes the row).
+    setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     connect(m_button, &QPushButton::toggled, this, &EqChrome::onToggled);
 
-    layout->addStretch(1);
-    layout->addWidget(m_button, 0, Qt::AlignRight | Qt::AlignVCenter);
+    layout->addWidget(m_button, 0, Qt::AlignVCenter);
     setActive(false);
 }
 

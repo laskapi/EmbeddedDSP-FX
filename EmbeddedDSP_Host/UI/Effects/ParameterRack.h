@@ -19,9 +19,6 @@ public:
     /// @brief Rebuilds sliders from @p spec without changing reserved height.
     void rebuild(const Host::Models::EffectSpec &spec);
 
-    /// @brief Removes all parameter widgets (empty / None slot).
-    void clearParams();
-
     void updateParam(int paramIdx, float value);
 
     [[nodiscard]] int paramCount() const { return itemCount(); }

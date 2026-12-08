@@ -2,7 +2,7 @@
 #define EMBEDDEDDSP_FIRMWARE_COMMAND_DISPATCHER_H
 
 #include "Comm/UsbTx.h"
-#include "DSP/FxChain.h"
+#include "Dsp/FxChain.h"
 #include "Storage/PresetStore.h"
 #include "Protocol/ControlPacket.h"
 
