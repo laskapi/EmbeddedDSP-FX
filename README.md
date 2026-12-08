@@ -1,6 +1,6 @@
 # Real-Time Embedded Audio Multi-FX Processor & Spectrum Visualizer
 
-> Bare-metal **C++20** audio DSP on **STM32F411E-Discovery**, paired with a **Qt 6** desktop host over USB CDC — control, streaming, and real-time spectral analysis.
+> Bare-metal **C++20** audio DSP on **STM32F411E-Discovery** (on-board CS43L22 out + external WM8782 ADC in), paired with a **Qt 6** desktop host over USB CDC — control, streaming, and real-time spectral analysis.
 
 ![EmbeddedDSP Host — demo mode with spectrum and effect rack](docs/images/host-main.png)
 
@@ -11,7 +11,7 @@
 
 ## Highlights
 
-- **Low-latency MCU audio** — I2S + DMA double-buffering on STM32F411E-Discovery (WM8782 ADC in, CS43L22 DAC out)
+- **Low-latency MCU audio** — I2S + DMA double-buffering: external **WM8782** (ADC in) + on-board **CS43L22** (DAC out) on STM32F411E-Discovery
 - **Static FX pipeline** — `std::variant` / `std::visit`, no vtables on the sample path
 - **Shared wire contract** — one `Protocol/` + shared DSP math compiled into firmware and Host
 - **Qt Host** — effect rack, 9 user presets, live spectrum, EQ magnitude overlay
@@ -19,7 +19,7 @@
 - **Firmware bench input** — CMake `USE_VIRTUAL_AUDIO`: `VirtualSource` → full chain → I2S DAC
 - **PC unit tests** — DSP, protocol, mocked Host controller, FFT checks (no flash required)
 
-**Stack:** C++20 · STM32F411E-Discovery · WM8782 (I2S in) · CS43L22 (I2S out) · Qt 6 (Widgets, SerialPort) · CMake · GoogleTest / gMock
+**Stack:** C++20 · STM32F411E-Discovery · external WM8782 (I2S ADC in) · on-board CS43L22 (I2S DAC out) · Qt 6 (Widgets, SerialPort) · CMake · GoogleTest / gMock
 
 ---
 
@@ -65,7 +65,7 @@ The **effect engine runs on the MCU** (`App::Dsp::FxChain` — real-time sample 
                                 │ params + ACKs/reports · audio up
 ┌───────────────────────────────▼────────────────────────────────────┐
 │  STM32F411E-Discovery — realtime FX engine (`FxChain`)             │
-│  WM8782 (I2S in) → FX slots → CS43L22 (I2S out) · AudioFrame up    │
+│  external WM8782 (I2S in) → FX → on-board CS43L22 (I2S out) · up   │
 └────────────────────────────────────────────────────────────────────┘
          ▲
          │  EmbeddedDSP_Shared (Protocol + Dsp) — Host and Firmware
